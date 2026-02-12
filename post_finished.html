@@ -10,8 +10,8 @@
            loading="lazy">
       <div class="flex-grow-1">
         <div class="article-metadata mb-2">
-          <a class="me-2" href="#">{{ post.author }}</a>
-          <small class="text-body-secondary">{{ post.date_posted }}</small>
+          <a class="me-2" href="{{ url_for('post_page', post_id=post.id) }}">{{ post.title }}</a>
+          <small class="text-body-secondary">{{ post.date_posted.strftime("%B %d, %Y") }}</small>
         </div>
         <h2 class="article-title">{{ post.title }}</h2>
         <p class="article-content">{{ post.content }}</p>
