@@ -115,7 +115,7 @@ def get_user(user_id: int, db: Annotated[Session, Depends(get_db)]):
         return user
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
-
+''' Raises  cartesian product warning
 @app.get("/api/users/{user_id}/posts", response_model=list[PostResponse])
 def get_user_posts(user_id: int, db: Annotated[Session, Depends(get_db)]):
     result = db.execute(select(models.User).where(models.User.id == user_id))
@@ -127,6 +127,21 @@ def get_user_posts(user_id: int, db: Annotated[Session, Depends(get_db)]):
         )
     result = db.execute(select(models.Post).where(models.Post.user_id == user_id))
     posts = result.scalars().all()
+    return posts
+'''
+# FIX -> using single query with join to avoid cartesian product warning
+@app.get("/api/users/{user_id}/posts", response_model=list[PostResponse])
+def get_user_posts(user_id: int, db: Annotated[Session, Depends(get_db)]):
+    # Check if user exists
+    user = db.get(models.User, user_id)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"User with ID {user_id} not found"
+        )
+    # fetch posts with direct fk relationship
+    query = select(models.Post).where(models.Post.user_id == user_id)
+    posts = db.execute(query).scalars().all()
     return posts
 
 
